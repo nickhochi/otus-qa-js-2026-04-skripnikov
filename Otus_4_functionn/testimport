@@ -1,0 +1,2 @@
+import { PI, testForExport } from './scripts.js';
+console.log(PI);
