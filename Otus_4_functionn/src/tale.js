@@ -1,23 +1,30 @@
 function kolobok(character) {
-  if (character === 'grandfather') {
-    console.log('я от дедушки ушел');
-  } else if (character === 'rabbit') {
-    console.log('я от зайца ушел');
-  } else if (character === 'fox') {
-    console.log('меня съели');
+  if (character === 'дедушка') {
+    return 'Я от дедушки ушёл';
+  } else if (character === 'заяц') {
+    return 'Я от зайца ушёл';
+  } else if (character === 'лиса') {
+    return 'Меня съели';
   }
 }
 
-kolobok('grandfather');
-kolobok('rabbit');
-kolobok('fox');
+kolobok('дедушка');
+kolobok('заяц');
+kolobok('лиса');
 
-function newYear(dadOrGranddaughter) {
-  if (dadOrGranddaughter === 'dad') {
-    console.log(`"Дед Мороз! Дед Мороз! Дед Мороз!"`);
-  } else if (dadOrGranddaughter === 'granddaughter') {
-    console.log(`"Снегурочка! Снегурочка! Снегурочка!"`);
+console.log(kolobok('дедушка'));
+console.log(kolobok('заяц'));
+console.log(kolobok('лиса'));
+
+function newYear(character) {
+  if (character === 'Дед Мороз') {
+    return `Дед Мороз! Дед Мороз! Дед Мороз!`;
+  } else if (character === 'Снегурочка') {
+    return `Снегурочка! Снегурочка! Снегурочка!`;
   }
 }
-newYear(`dad`);
-newYear('granddaughter');
+newYear(`Дед Мороз`);
+newYear('Снегурочка');
+
+console.log(newYear('Дед Мороз'));
+console.log(newYear('Снегурочка'));
