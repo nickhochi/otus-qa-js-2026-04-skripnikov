@@ -1,4 +1,9 @@
-const gender = prompt('Введите свой пол')
-let gender (M) ? 'male' : 'female'
+const person = {
+  name: 'John',
+  changeName(str) {
+    this.name = str;
+  }
+  },
 
-console.log()
+person.changeName('Sam');
+console.log(person.name)

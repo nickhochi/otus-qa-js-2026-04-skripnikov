@@ -3,7 +3,8 @@
  * @param {string} name
  * @returns {boolean}
  */
-export const nameIsValid = name => typeof name === 'string' && name.length >= 2 && /^[a-z]+$/.test(name)
+const nameIsValid = (name) => typeof name === 'string' && name.length >= 2 && /^[a-z]+$/.test(name);
+module.exports = { nameIsValid };
 
 /**
  * Удаление пробелов из строки
@@ -11,7 +12,7 @@ export const nameIsValid = name => typeof name === 'string' && name.length >= 2 
  * @param {string} text
  * @returns {string}
  */
-export const fullTrim = text => (text ?? '').replace(/\s+/g, '')
+const fullTrim = (text) => (text ?? '').replace(/\s+/g, '');
 
 /**
  * Подсчёт суммы заказа
@@ -27,14 +28,16 @@ export const fullTrim = text => (text ?? '').replace(/\s+/g, '')
  * @example getTotal([{ price: 10, quantity: 10 }], 10) // 90
  * @example getTotal([{ price: 10, quantity: 10 }], 100) // 0
  */
-export const getTotal = (items = [], discount = 0) => {
+const getTotal = (items = [], discount = 0) => {
   if (typeof discount !== 'number') {
-    throw new Error('Скидка должна быть числом')
+    throw new Error('Скидка должна быть числом');
   }
   if (discount < 0 || discount >= 100) {
-    throw new Error('Процент скидки должен быть от 0 до 99')
+    throw new Error('Процент скидки должен быть от 0 до 99');
   }
 
-  const total = items.reduce((acc, { price, quantity }) => acc + price * quantity, 0)
-  return total * (1 - discount / 100)
-}
+  const total = items.reduce((acc, { price, quantity }) => acc + price * quantity, 0);
+  return total * (1 - discount / 100);
+};
+
+module.exports = { nameIsValid, fullTrim, getTotal };
