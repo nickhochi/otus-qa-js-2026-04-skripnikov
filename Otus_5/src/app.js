@@ -41,3 +41,31 @@ const getTotal = (items = [], discount = 0) => {
 };
 
 module.exports = { nameIsValid, fullTrim, getTotal };
+
+const scores = {
+  Nick: 7,
+  Nam: 5,
+  Nim: 2,
+};
+
+/**
+ * Вычисляет сумму всех баллов успеваемости из объекта с оценками.
+ *
+ * Функция принимает объект, где ключи — это имена (никнеймы) студентов,
+ * а значения — их баллы (числовые значения успеваемости). Функция перебирает
+ * все свойства объекта и возвращает общую сумму баллов.
+ *
+ * @param {Object.<string, number>} scores - Объект с баллами студентов.
+ * @returns {number} Сумма всех баллов.
+
+**/
+
+function getScore(scores) {
+  let total = 0;
+  for (let key in scores) {
+    total += scores[key];
+  }
+  return total;
+}
+
+console.log(getScore(scores));
