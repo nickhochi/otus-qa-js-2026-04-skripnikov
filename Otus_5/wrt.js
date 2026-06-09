@@ -1,9 +1,5 @@
-const person = {
-  name: 'John',
-  changeName(str) {
-    this.name = str;
-  }
-  },
+const array = [1, 4, -5, 8, 9, -1, 12];
 
-person.changeName('Sam');
-console.log(person.name)
+LessZero = array.findIndex((array) => array < 0);
+
+console.log(LessZero);

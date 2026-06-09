@@ -1,159 +1,68 @@
-const baseUrl = 'https://bookstore.demoqa.com';
-const validPassword = 'Qwerty!12345';
+const config = require('../framework/config/configBookstore');
+const { AuthService, UserService } = require('../framework');
+const { uniqueUserName } = require('../framework/fixtures/user.fixture');
 
-// Генерирует уникальный логин для API-тестов (чтобы не было конфликта "логин уже занят")
-function uniqueUserName(prefix = 'user') {
-  // prefix — метка теста (dup, ok, token...)
-  // Date.now() — текущее время в миллисекундах
-  // Math.random().toString(36).slice(2, 8) — случайные 6 символов (a-z, 0-9)
-  // Пример результата: ok_1717338123456_k9f2ab
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-}
+describe('Авторизация', () => {
+  it('Успешная авторизация', async () => {
+    // Arrange — создаём пользователя, пароль берём из конфига
+    const userName = uniqueUserName('auth');
+    const password = config.auth.password;
 
-describe('Registration', () => {
-  // Тест 1: Создание пользователя с ошибкой, логин уже используется
-  it('Создание пользователя с ошибкой, логин уже используется', async () => {
-    // Проверяем, что повторная регистрация с тем же userName возвращает ошибку 406
-
-    // Arrange
-    const userName = uniqueUserName('dup');
-
-    await fetch(`${baseUrl}/Account/v1/User`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: validPassword,
-      }),
-    });
+    await UserService.createUser({ userName, password });
 
     // Act
-    const response = await fetch(`${baseUrl}/Account/v1/User`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: validPassword,
-      }),
-    });
-
-    const data = await response.json();
+    const response = await AuthService.generateToken({ userName, password });
 
     // Assert
-    expect(response.status).toEqual(406);
-    expect(data.message).toMatch(/exists|used|User exists/i);
-  });
-
-  // Тест 2: Создание пользователя с ошибкой, пароль не подходит
-  it('Создание пользователя с ошибкой, пароль не подходит', async () => {
-    // Проверяем, что слабый пароль (не по правилам API) возвращает ошибку 400
-
-    // Arrange
-    const userName = uniqueUserName('badpass');
-    const invalidPassword = '123';
-
-    // Act
-    const response = await fetch(`${baseUrl}/Account/v1/User`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: invalidPassword,
-      }),
-    });
-
-    const data = await response.json();
-
-    // Assert
-    expect(response.status).toEqual(400);
-    expect(data.message).toMatch(/Passwords must have|password/i);
-  });
-
-  // Тест 3: Создание пользователя успешно
-  it('Создание пользователя успешно', async () => {
-    // Проверяем успешную регистрацию: статус 201 и наличие userID в ответе
-
-    // Arrange
-    const userName = uniqueUserName('ok');
-
-    // Act
-    const response = await fetch(`${baseUrl}/Account/v1/User`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: validPassword,
-      }),
-    });
-
-    const data = await response.json();
-
-    // Assert
-    expect(response.status).toEqual(201);
-    expect(data.userID).toBeTruthy();
-    expect(data.books).toEqual([]);
+    expect(response.status).toEqual(200);
+    expect(response.data.status).toMatch(/Success/i);
+    expect(response.data.result).toBe('User authorized successfully.');
+    expect(response.data.token).toBeTruthy();
   });
 });
 
-describe('Authentication', () => {
-  // Тест 4: Генерация токена с ошибкой
-  it('Генерация токена с ошибкой', async () => {
-    // Проверяем, что при неверных учётных данных токен не выдаётся (status: Failed)
+describe('Удаление пользователя', () => {
+  it('Успешное удаление пользователя', async () => {
+    // Arrange — создаём пользователя и получаем токен
+    const userName = uniqueUserName('del');
+    const password = config.auth.password;
 
-    // Arrange
-    const userName = 'no_such_user_99999';
-    const password = 'WrongPass!1';
+    const createResponse = await UserService.createUser({ userName, password });
+    const authResponse = await AuthService.generateToken({ userName, password });
+
+    const userId = createResponse.data.userID;
+    const token = authResponse.data.token;
 
     // Act
-    const response = await fetch(`${baseUrl}/Account/v1/GenerateToken`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: password,
-      }),
-    });
-
-    const data = await response.json();
+    const response = await UserService.deleteUser({ userId, token });
 
     // Assert
-    expect(response.status).toEqual(200);
-    expect(data.status).toMatch(/Failed/i);
-    expect(data.token).toBeFalsy();
-    expect(data.result).toMatch(/not authorized|User authorization failed/i);
+    expect(createResponse.status).toEqual(201);
+    expect(authResponse.data.status).toMatch(/Success/i);
+    expect(response.status).toEqual(204);
   });
+});
 
-  // Тест 5: Генерация токена успешно
-  it('Генерация токена успешно', async () => {
-    // Проверяем успешную авторизацию: status Success и непустой token
+describe('Получение информации о пользователе', () => {
+  it('Успешное получение информации о пользователе', async () => {
+    // Arrange — создаём пользователя и получаем токен
+    const userName = uniqueUserName('get');
+    const password = config.auth.password;
 
-    // Arrange
-    const userName = uniqueUserName('token');
+    const createResponse = await UserService.createUser({ userName, password });
+    const authResponse = await AuthService.generateToken({ userName, password });
 
-    await fetch(`${baseUrl}/Account/v1/User`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: validPassword,
-      }),
-    });
+    const userId = createResponse.data.userID;
+    const token = authResponse.data.token;
 
     // Act
-    const response = await fetch(`${baseUrl}/Account/v1/GenerateToken`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userName: userName,
-        password: validPassword,
-      }),
-    });
-
-    const data = await response.json();
+    const response = await UserService.getUser({ userId, token });
 
     // Assert
+    // GET /User/{id} возвращает userId (не userID, как при создании)
     expect(response.status).toEqual(200);
-    expect(data.status).toMatch(/Success/i);
-    expect(data.token).toBeTruthy();
+    expect(response.data.userId).toBe(userId);
+    expect(response.data.username).toBe(userName);
+    expect(response.data.books).toEqual([]);
   });
 });
